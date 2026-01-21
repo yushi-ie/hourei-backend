@@ -124,11 +124,20 @@ def create_thread(thread: schemas.ThreadCreate, db: Session = Depends(get_db)):
     """
     新しいスレッドを作成します。
     """
+    # 名前からユーザーを探す（簡易的な匿名掲示板風ロジック）
+    user = db.query(models.User).filter(models.User.username == thread.user_name).first()
+    if not user:
+        # 初めての名前なら新規ユーザーとして登録
+        user = models.User(username=thread.user_name, hashed_password="pw")
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+
     new_d = models.Discussion(
         title=thread.title,
         law_id=thread.law_id,
-        law_title=thread.law_id, # タイトルが不明な場合のフォールバック
-        user_id=1 # とりあえずデフォルトユーザーID=1で作成
+        law_title=thread.law_title, # フロントエンドから受け取ったタイトルを使用
+        user_id=user.id
     )
     db.add(new_d)
     db.commit()

@@ -13,7 +13,8 @@ Pydanticというライブラリを使って、入力データのチェック（
 """
 
 from pydantic import BaseModel
-from typing import List, Optional
+from typing import List, Optional, Union
+from datetime import datetime
 
 # --- 議論（Discussion）関連のデータ型 ---
 
@@ -31,7 +32,7 @@ class DiscussionOut(BaseModel):
     law_id: str
     law_title: Optional[str] = None # Noneになる可能性もある場合は Optional
     user_id: int
-    created_at: str  # 日付は文字列として返します
+    created_at: datetime  # datetime型に変更
 
     class Config:
         # データベースのモデル（ORMオブジェクト）から自動で値を読み取る設定
@@ -52,11 +53,17 @@ class LawTreeItem(BaseModel):
 
 class NewsItem(BaseModel):
     """ニュース項目のデータ"""
-    id: int
+    id: Union[int, str]
     title: str
     summary: str
     image_url: Optional[str] = None
     related_laws: List[str]
+    related_discussions: List[DiscussionOut] = []
+
+class NewsAnalysisRequest(BaseModel):
+    """ニュース解析APIへのリクエストボディ"""
+    title: str
+    summary: str
 
 # --- 掲示板（スレッド・投稿）関連のデータ型 ---
 
@@ -64,6 +71,7 @@ class ThreadCreate(BaseModel):
     """スレッド作成時の入力データ"""
     title: str
     law_id: str
+    law_title: str # Added
     user_name: str = "名無しさん" # デフォルト値
 
 class PostCreate(BaseModel):

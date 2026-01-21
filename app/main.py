@@ -12,10 +12,15 @@ backend/app/main.py
 3. データベースの初期化
    - 起動時にテーブルがなければ自動作成します。
 4. ルーター（APIの機能ごとのまとまり）の登録
-   - laws, discussions, news, system などの機能をアプリに組み込みます。
+   - laws, discussions, news, system, auth などの機能をアプリに組み込みます。
 """
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from dotenv import load_dotenv
+import os
+
+# 環境変数を .env ファイルから読み込みます
+load_dotenv()
 
 # データベースモデルの定義を読み込みます
 import app.models.models as models
